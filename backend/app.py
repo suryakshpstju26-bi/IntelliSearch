@@ -20,7 +20,13 @@ def create_app(dataset_manager: DatasetManager | None = None) -> Flask:
     app = Flask(__name__)
     app.config["MAX_CONTENT_LENGTH"] = 128 * 1024 * 1024  # 128 MB upload cap for 1M+ datasets
 
-    CORS(app, resources={r"/api/*": {"origins": "*"}})
+    raw_origins = os.environ.get("CORS_ORIGINS", "*").strip()
+    if not raw_origins or raw_origins == "*":
+        cors_origins: str | list[str] = "*"
+    else:
+        cors_origins = [origin.strip() for origin in raw_origins.split(",") if origin.strip()]
+
+    CORS(app, resources={r"/api/*": {"origins": cors_origins}})
 
     manager = dataset_manager if dataset_manager is not None else DatasetManager(top_k_size=10)
     telemetry: dict[str, Any] = {

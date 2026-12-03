@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: intellisearch-backend
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn wsgi:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: CORS_ORIGINS
+        value: "*"
+      # Optional: switch to the 55K-word JSON dataset if Render Free Tier (512 MB RAM)
+      # runs low on memory with the full 816K-word TSV corpus:
+      # - key: INTELLISEARCH_DATASET_PATH
+      #   value: data/default_dataset.json

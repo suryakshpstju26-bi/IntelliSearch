@@ -40,8 +40,19 @@ export default function App() {
         {backendStatus === "offline" && (
           <div className="alert alert-error" style={{ marginBottom: "20px" }}>
             <span>
-              Unable to reach the Flask backend API. Ensure the backend server is running on{" "}
-              <code className="mono">http://127.0.0.1:5000</code>.
+              Unable to reach the Flask backend API. Ensure the backend server is running
+              {import.meta.env.VITE_API_BASE_URL ? (
+                <>
+                  {" "}
+                  at <code className="mono">{import.meta.env.VITE_API_BASE_URL}</code>
+                </>
+              ) : (
+                <>
+                  {" "}
+                  on <code className="mono">http://127.0.0.1:5000</code>
+                </>
+              )}
+              .
             </span>
           </div>
         )}

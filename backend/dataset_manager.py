@@ -21,6 +21,16 @@ from trie import Trie, WordEntry
 DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 DEFAULT_DATASET_PATH = os.path.join(DATA_DIR, "default_dataset.tsv")
 
+
+def _resolve_default_dataset_path() -> str:
+    """Resolve the default dataset path, allowing an env override for constrained hosts."""
+    configured = os.environ.get("INTELLISEARCH_DATASET_PATH", "").strip()
+    if not configured:
+        return DEFAULT_DATASET_PATH
+    if os.path.isabs(configured):
+        return configured
+    return os.path.join(os.path.dirname(os.path.abspath(__file__)), configured)
+
 # Legitimate public English & frequency corpora
 NORVIG_CORPUS_URL = "https://norvig.com/ngrams/count_1w.txt"
 DWYL_ALPHA_URL = "https://raw.githubusercontent.com/dwyl/english-words/master/words_alpha.txt"
@@ -160,14 +170,15 @@ class DatasetManager:
 
     MAX_CACHED_SUBSETS = 2
 
-    def __init__(self, top_k_size: int = 10, dataset_path: str = DEFAULT_DATASET_PATH) -> None:
+    def __init__(self, top_k_size: int = 10, dataset_path: str | None = None) -> None:
+        resolved_path = dataset_path if dataset_path is not None else _resolve_default_dataset_path()
         self.top_k_size = top_k_size
-        self.dataset_path = dataset_path
+        self.dataset_path = resolved_path
         self.entries: list[WordEntry] = []
         self.sorted_entries: list[WordEntry] = []
         self.sorted_words: list[str] = []
         self.trie: Trie = Trie(top_k_size=top_k_size)
-        self.source_name: str = os.path.basename(dataset_path)
+        self.source_name: str = os.path.basename(resolved_path)
         self.last_loaded_at: str = ""
         self.build_time_ms: float = 0.0
         self.corpus_scored_words: int = 0
