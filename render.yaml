@@ -8,11 +8,9 @@ services:
     startCommand: gunicorn wsgi:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120
     healthCheckPath: /api/health
     envVars:
-      - key: PYTHON_VERSION
-        value: 3.12.8
       - key: CORS_ORIGINS
         value: "*"
-      # Optional: switch to the 55K-word JSON dataset if Render Free Tier (512 MB RAM)
-      # runs low on memory with the full 816K-word TSV corpus:
-      # - key: INTELLISEARCH_DATASET_PATH
-      #   value: data/default_dataset.json
+      # Default TSV corpus (816K words) uses ~859 MB RAM, exceeding Render Free Tier's 512 MB limit.
+      # The 55K-word JSON dataset uses ~100 MB RAM and starts in ~3 seconds.
+      - key: INTELLISEARCH_DATASET_PATH
+        value: data/default_dataset.json
