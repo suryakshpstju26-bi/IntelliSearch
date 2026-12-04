@@ -54,14 +54,24 @@ export default function Navbar({ activePage, onNavigate, backendStatus, totalWor
         </nav>
 
         <div
-          className={`status-pill mono ${backendStatus === "online" ? "" : "offline"}`}
-          title="Backend API Connection Status"
+          className={`status-pill mono ${backendStatus === "offline" ? "offline" : ""}`}
+          title={
+            backendStatus === "browser"
+              ? "Running in In-Browser Trie Engine (Static Mode)"
+              : backendStatus === "offline"
+              ? "Search Engine Offline"
+              : "Connected to Flask Backend API"
+          }
         >
           <span className="status-dot" />
           <span>
-            {backendStatus === "online"
-              ? `${Number(totalWords || 0).toLocaleString()} indexed`
-              : "API Offline"}
+            {backendStatus === "offline"
+              ? "Engine Offline"
+              : backendStatus === "connecting"
+              ? "Loading index..."
+              : backendStatus === "browser"
+              ? `${Number(totalWords || 0).toLocaleString()} indexed · Browser`
+              : `${Number(totalWords || 0).toLocaleString()} indexed`}
           </span>
         </div>
       </div>

@@ -117,7 +117,17 @@ export default function BenchmarkPage({ stats, initialQuery = "app" }) {
           <div className="page-eyebrow">Empirical Performance Lab</div>
           <h1 className="page-title">Performance Benchmarks</h1>
           <p className="page-subtitle">
-            Live backend execution measurements via Python&apos;s <code className="mono">time.perf_counter()</code> across identical dataset slices.
+            {stats?.runtime_mode === "browser" ? (
+              <>
+                Live in-browser execution measurements via{" "}
+                <code className="mono">performance.now()</code> across identical dataset slices.
+              </>
+            ) : (
+              <>
+                Live backend execution measurements via Python&apos;s{" "}
+                <code className="mono">time.perf_counter()</code> across identical dataset slices.
+              </>
+            )}
           </p>
         </div>
       </div>
@@ -137,7 +147,7 @@ export default function BenchmarkPage({ stats, initialQuery = "app" }) {
               className="input mono"
               value={prefix}
               onChange={(e) => setPrefix(e.target.value)}
-              placeholder="e.g. app, a, search, bio"
+              placeholder="e.g. app, a, search, auto"
             />
           </div>
 

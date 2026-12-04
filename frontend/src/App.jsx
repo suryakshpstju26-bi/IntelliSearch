@@ -10,14 +10,14 @@ import { api } from "./services/api";
 export default function App() {
   const [activePage, setActivePage] = useState("home");
   const [stats, setStats] = useState(null);
-  const [backendStatus, setBackendStatus] = useState("online");
+  const [backendStatus, setBackendStatus] = useState("connecting");
   const [sharedPrefix, setSharedPrefix] = useState("app");
 
   const refreshStats = useCallback(async () => {
     try {
       const data = await api.getStats();
       setStats(data);
-      setBackendStatus("online");
+      setBackendStatus(data?.runtime_mode === "browser" ? "browser" : "online");
     } catch {
       setBackendStatus("offline");
     }
@@ -40,19 +40,7 @@ export default function App() {
         {backendStatus === "offline" && (
           <div className="alert alert-error" style={{ marginBottom: "20px" }}>
             <span>
-              Unable to reach the Flask backend API. Ensure the backend server is running
-              {import.meta.env.VITE_API_BASE_URL ? (
-                <>
-                  {" "}
-                  at <code className="mono">{import.meta.env.VITE_API_BASE_URL}</code>
-                </>
-              ) : (
-                <>
-                  {" "}
-                  on <code className="mono">http://127.0.0.1:5000</code>
-                </>
-              )}
-              .
+              Unable to initialize the IntelliSearch search engine or load the bundled vocabulary dataset.
             </span>
           </div>
         )}
@@ -72,7 +60,9 @@ export default function App() {
       </main>
 
       <footer className="footer">
-        IntelliSearch • Custom Python Trie + Top-K Caching • React + Vite + Flask
+        {backendStatus === "browser"
+          ? "IntelliSearch • Trie + Per-Node Top-K Caching • React + Vite (In-Browser Engine)"
+          : "IntelliSearch • Custom Python Trie + Top-K Caching • React + Vite + Flask"}
       </footer>
     </div>
   );

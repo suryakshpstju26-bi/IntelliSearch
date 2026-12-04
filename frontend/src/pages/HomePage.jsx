@@ -38,7 +38,7 @@ const ALGO_LABELS = {
   linear: "Linear Search",
 };
 
-const QUICK_PREFIXES = ["app", "search", "alg", "data", "int", "pro", "bio"];
+const QUICK_PREFIXES = ["app", "search", "alg", "data", "int", "pro", "auto"];
 
 export default function HomePage({ stats, onRefreshStats, onNavigate, onPrefillQuery }) {
   const [query, setQuery] = useState("");
@@ -224,7 +224,7 @@ export default function HomePage({ stats, onRefreshStats, onNavigate, onPrefillQ
               type="text"
               className="search-input"
               value={query}
-              placeholder="Type a prefix to search (e.g. app, search, alg, bio)..."
+              placeholder="Type a prefix to search (e.g. app, search, alg, auto)..."
               onChange={(e) => {
                 setQuery(e.target.value);
                 setSelectedWord(null);
@@ -461,7 +461,11 @@ export default function HomePage({ stats, onRefreshStats, onNavigate, onPrefillQ
               : "0 ms"}
           </div>
           <div className="kpi-note mono">
-            {results ? `Latest: ${results.response_time_ms} ms` : "Measured via time.perf_counter()"}
+            {results
+              ? `Latest: ${results.response_time_ms} ms`
+              : stats?.runtime_mode === "browser"
+              ? "Measured via performance.now()"
+              : "Measured via time.perf_counter()"}
           </div>
         </div>
 
