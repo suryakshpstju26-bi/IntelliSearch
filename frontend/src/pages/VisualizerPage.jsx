@@ -237,7 +237,7 @@ export default function VisualizerPage({ initialQuery = "app" }) {
                   className="input mono"
                   value={prefix}
                   onChange={(e) => setPrefix(e.target.value)}
-                  placeholder="e.g. app, search, alg, bio"
+                  placeholder="e.g. app, search, alg, auto"
                 />
               </div>
 
